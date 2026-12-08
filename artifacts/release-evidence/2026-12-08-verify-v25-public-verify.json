@@ -1,0 +1,113 @@
+{
+ "base_url": "https://oathcastcourt.duckdns.org",
+ "today_utc": "2026-12-08",
+ "ok": true,
+ "checks": [
+  {
+   "name": "past_day_recorded_200",
+   "ok": true,
+   "status": 200,
+   "body": {
+    "condition": "overcast",
+    "content": "Open-Meteo's historical weather model data estimates a high of 19.8°C, a low of 12.3°C and 0 mm of precipitation for London, United Kingdom on 20 September 2026 (overcast).",
+    "date": "2026-09-20",
+    "location": "London, United Kingdom",
+    "precipitation_mm": 0.0,
+    "temp_max_c": 19.8,
+    "temp_min_c": 12.3,
+    "verdict": "no_forecast_supplied"
+   }
+  },
+  {
+   "name": "past_day_replay_identical",
+   "ok": true,
+   "status": 200
+  },
+  {
+   "name": "coming_day_forecast_200_labelled",
+   "ok": true,
+   "status": 200,
+   "body": {
+    "condition": "fog",
+    "content": "Open-Meteo's weather forecast estimates a high of 8°C, a low of 2.3°C and 0 mm of precipitation for Lleida, Spain on 9 December 2026 (fog). This is a forecast: the day has not been recorded yet.",
+    "date": "2026-12-09",
+    "location": "Lleida, Spain",
+    "precipitation_mm": 0.0,
+    "temp_max_c": 8.0,
+    "temp_min_c": 2.3,
+    "verdict": "forecast_not_yet_recorded"
+   }
+  },
+  {
+   "name": "coming_day_replay_identical",
+   "ok": true,
+   "status": 200
+  },
+  {
+   "name": "no_date_is_today_forecast_200",
+   "ok": true,
+   "status": 200,
+   "body": {
+    "condition": "overcast",
+    "content": "Open-Meteo's weather forecast estimates a high of 13.6°C, a low of 10.2°C and 0 mm of precipitation for Cork, Ireland on 8 December 2026 (overcast). This is a forecast: the day has not been recorded yet.",
+    "date": "2026-12-08",
+    "location": "Cork, Ireland",
+    "precipitation_mm": 0.0,
+    "temp_max_c": 13.6,
+    "temp_min_c": 10.2,
+    "verdict": "forecast_not_yet_recorded"
+   }
+  },
+  {
+   "name": "claim_on_coming_day_422_retry",
+   "ok": true,
+   "status": 422
+  },
+  {
+   "name": "unknown_param_400_code",
+   "ok": true,
+   "status": 400
+  },
+  {
+   "name": "no_auth_401",
+   "ok": true,
+   "status": 401
+  },
+  {
+   "name": "window_24h_today_200",
+   "ok": true,
+   "status": 200,
+   "body": {
+    "condition": "clear sky",
+    "content": "Open-Meteo's weather forecast estimates a high of 17°C, a low of 9°C and 0 mm of precipitation for Lisbon, Portugal on 8 December 2026 (clear sky). This is a forecast: the day has not been recorded yet.",
+    "date": "2026-12-08",
+    "location": "Lisbon, Portugal",
+    "precipitation_mm": 0.0,
+    "temp_max_c": 17.0,
+    "temp_min_c": 9.0,
+    "verdict": "forecast_not_yet_recorded"
+   }
+  },
+  {
+   "name": "window_72h_three_days_200",
+   "ok": true,
+   "status": 200,
+   "body": {
+    "condition": "partly cloudy",
+    "content": "Open-Meteo's weather forecast estimates a high of 17°C, a low of 5.9°C and 0 mm of precipitation for Lisbon, Portugal from 8 December 2026 to 10 December 2026 (partly cloudy). This is a forecast: these days have not been recorded yet.",
+    "date": "2026-12-08",
+    "end_date": "2026-12-10",
+    "location": "Lisbon, Portugal",
+    "precipitation_mm": 0.0,
+    "temp_max_c": 17.0,
+    "temp_min_c": 5.9,
+    "verdict": "forecast_not_yet_recorded"
+   }
+  },
+  {
+   "name": "window_241h_400",
+   "ok": true,
+   "status": 400
+  }
+ ]
+}

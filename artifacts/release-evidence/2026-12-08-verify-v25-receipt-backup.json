@@ -1,0 +1,15 @@
+{
+  "backup": {
+    "backup_row_count": 1443,
+    "bytes": 15679488,
+    "integrity_check": "ok",
+    "path": "/data/oathcast/v25-candidate.sqlite3",
+    "restore_check": true,
+    "sha256": "9fc748aca713d713f21dc7c114852d6a1b52f86f7d44658f07d98c61f102facc",
+    "source_open_mode": "ro",
+    "source_row_count": 1443
+  },
+  "database": "/data/oathcast/receipts.sqlite3",
+  "source_integrity_check": "ok",
+  "verified_at": "2026-12-08T11:08:51.680408Z"
+}
