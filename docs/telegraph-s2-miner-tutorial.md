@@ -243,8 +243,8 @@ The network was reset around 16–17 Nov, and delivery records from before then
 now return 404, including the ones this app collected on 11–12 Nov. Keep your own
 copy of each record if you need it later.
 
-By 2026-11-20 the app had made 16 paid calls (15 on 11–12 Nov, before the reset, and
-one on 20 Nov, after it), and the router sent 14 of them to this miner.
+By 2026-12-06 the app had made 17 paid calls (15 on 11–12 Nov, before the reset, and two after it), and the
+router sent 14 of them to this miner. Its public ledger: <https://oathcastcourt.duckdns.org/field-day/api/ledger>.
 
 To pay for requests from your own code, the escrow method is the simplest: one
 deposit, then one signature per call and no per-call transaction. A working
@@ -255,7 +255,7 @@ client in about 160 lines is
 ## A second example: a sanctions-screening Miner
 
 The same steps serve a different Intent. My second miner, **OathCast Sanctions
-Screen (64175)**, answers `SANCTIONS_SCREENING_MATCH_GENERAL`: is this person,
+Screen (64175, registration 6219)**, answers `SANCTIONS_SCREENING_MATCH_GENERAL`: is this person,
 company, vessel or wallet on a sanctions list?
 
 - **Source:** the official OFAC SDN and non-SDN, UN Security Council and EU
@@ -266,13 +266,14 @@ company, vessel or wallet on a sanctions list?
 - **Endpoint:** keyless (`auth: none` in the YAML), so Step 6 doesn't apply.
   Try it:
   ```bash
-  curl -s 'https://ngrgakvwtxioa2kkdllvhn5pza0fxqcb.lambda-url.eu-north-1.on.aws/screen?name=Lazarus%20Group'
+  curl -s 'https://ezgc5cniaxnabra4i6uu7b2yie0eiiti.lambda-url.eu-north-1.on.aws/screen?name=Lazarus%20Group'
   # "matched": true, "LAZARUS GROUP" on OFAC SDN, score 1.00, plus each list's publication date
-  curl -s 'https://ngrgakvwtxioa2kkdllvhn5pza0fxqcb.lambda-url.eu-north-1.on.aws/screen?name=Tesla,%20Inc.'
+  curl -s 'https://ezgc5cniaxnabra4i6uu7b2yie0eiiti.lambda-url.eu-north-1.on.aws/screen?name=Tesla,%20Inc.'
   # "matched": false, "No match … Checked: OFAC SDN (published …); …"
   ```
-- **YAML:** [oathcast-sanctions-s2.yaml](https://raw.githubusercontent.com/fexx301/oathcast/8cd6e0a50b355237d27b20eb0e03a4e231bbfbb4/miners/candidates/oathcast-sanctions-s2.yaml),
-  pinned to a commit. Its `intent_mapping` maps the Intent's fields (`name`,
+- **YAML:** [oathcast-sanctions-s2.yaml](https://raw.githubusercontent.com/fexx301/oathcast/941693f6224009a4eba029b6737e87d1cd823926/miners/candidates/oathcast-sanctions-s2.yaml),
+  pinned to a commit (registration 6219, 28 Nov 2026; it replaced the first registration when that endpoint's AWS
+  account was put on hold, and kept its history). Its `intent_mapping` maps the Intent's fields (`name`,
   `matched`, `matches`, `lists`, `match_score`) and adds a one-sentence `summary`
   and a `confidence` for the node's signal mapping.
 - **Tested by someone else:** another builder checked it against GLEIF company
@@ -306,15 +307,13 @@ company, vessel or wallet on a sanctions list?
   run, the daily high was within ±2 °C on 81.5% of the 92 covered days. The
   average error was 1.35 °C. The weakest region was Asia-Pacific at 65%.
   [Method and numbers](https://github.com/fexx301/oathcast-telegraph-s2/tree/main/wfv-miner-quality-v1).
-- **Ranking:** since the network reset (16–17 Nov 2026), WEATHER_FORECAST_VERIFY
-  has a canonical scorer from another team (reg 120). Under it, this miner scored
-  0.5 on 2026-11-19, the same as the rest of the Intent's top five, so it was a tie,
-  not a lead. On 2026-11-22 the node showed 0 for it and for most of the Intent;
-  Telegraph says that's a ranking rollover issue it is fixing.
-  Before the reset, my own adapter (reg 408) was the Intent's first canonical
-  scorer for about a day, which I disclose because it ranked my own miner.
-- **Routing share:** 14 of my app's 16 paid calls (to 2026-11-20) reached this
-  miner; the other 2 went to other miners. I do not know why the share was that
+- **Ranking:** since 27 Nov 2026 Telegraph scores this Intent with its generic MiniCheck adapter (the earlier
+  adapters, including another team's reg 120, were retired with the old foundation model), and scores are not
+  comparable across that change. On 8 Dec 2026 (epoch 141) this miner ranked 4th of 17 (score 0.53); its best was
+  2nd (0.9958, epoch 105). Before the reset, my own adapter (reg 408) was the Intent's first canonical scorer for
+  about a day, which I disclose because it ranked my own miner.
+- **Routing share:** 14 of my app's 17 paid calls (to 2026-12-06) reached this
+  miner; the other 3 went to other miners. I do not know why the share was that
   high, and it may not stay that way.
 
 ## Try it, and tell me what breaks
