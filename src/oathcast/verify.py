@@ -480,8 +480,10 @@ def parse_verify_request(params: dict[str, str], *, today: date) -> VerifyReques
         else:  # a place with no day: answered for today, from the forecast, if nothing else needs a past day
             start = end = today
             no_date = True
-    # WEATHER_FORECAST_GENERAL asks for location + window_hours (default 24). This route forecasts one day, so a
-    # window of up to 24 hours from now gets today's forecast; a longer one is refused rather than half-answered.
+    # WEATHER_FORECAST_GENERAL asks for location + window_hours (default 24). Up to 24 hours gets one day's forecast;
+    # a longer window (to 240 h) gets the forecast for every calendar day it touches, from the start day on
+    # (Telegraph's node sends windows over 24 h even when the YAML caps them; refusing them scored 0, 8 Dec).
+    window_days = 0
     if params.get("window_hours") not in (None, ""):
         try:
             hours = int(str(params["window_hours"]).strip())
@@ -490,8 +492,9 @@ def parse_verify_request(params: dict[str, str], *, today: date) -> VerifyReques
         if not 1 <= hours <= 240:
             raise VerifyError("window_hours must be from 1 to 240", code="invalid_number")
         if hours > 24:
-            raise VerifyError("this forecast covers one day: ask for a window of at most 24 hours, or for a date",
-                              code="window_too_long", status=422)
+            window_days = math.ceil(hours / 24)
+            end = start + timedelta(days=window_days - 1)
+            no_date = False
     if end < start:
         start, end = end, start
     if (end - start).days + 1 > MAX_WINDOW_DAYS:
@@ -506,7 +509,7 @@ def parse_verify_request(params: dict[str, str], *, today: date) -> VerifyReques
             variable = _infer_variable(text)
         except VerifyError:
             has_claim = params.get("forecast_value") not in (None, "") or (text and _extract_claim(text))
-            if start != end or has_claim:
+            if (start != end and not window_days) or has_claim:
                 raise
             variable, recorded_day = VARIABLES["temperature_max"], True
 
@@ -534,7 +537,8 @@ def parse_verify_request(params: dict[str, str], *, today: date) -> VerifyReques
     # but a plain question about one day, today or up to 15 days ahead, gets that day's forecast, labelled.
     forecast_issued_on: date | None = None
     if end >= today:
-        if forecast_value is None and start == end and (end - today).days <= MAX_FORECAST_DAYS_AHEAD:
+        single_or_window = start == end or (window_days and start >= today)
+        if forecast_value is None and single_or_window and (end - today).days <= MAX_FORECAST_DAYS_AHEAD:
             recorded_day, forecast_issued_on = True, today
         elif no_date:
             raise VerifyError("a past date or window (YYYY-MM-DD) is required", code="date_required")
@@ -736,23 +740,27 @@ def recorded_day_fields(payload: dict[str, Any]) -> dict[str, Any]:
     """
 
     daily, units = payload.get("daily") or {}, payload.get("daily_units") or {}
+    days = len(daily.get("time") or [])
     out: dict[str, Any] = {}
     for archive_field, (name, unit) in RECORDED_DAY_FIELDS.items():
         values = daily.get(archive_field)
-        if not isinstance(values, list) or len(values) != 1:
-            raise VerifyError(f"the archive response has no single {archive_field} value", code="upstream_malformed", status=502)
-        value = values[0]
+        if not isinstance(values, list) or days < 1 or len(values) != days:
+            raise VerifyError(f"the archive response has no {archive_field} value for each day", code="upstream_malformed", status=502)
         if name == "condition":
-            out[name] = WMO_CONDITIONS.get(int(value)) if isinstance(value, (int, float)) else None
+            # Each daily code is that day's most severe; over several days, the most severe of them.
+            codes = [int(v) for v in values if isinstance(v, (int, float)) and not isinstance(v, bool)]
+            out[name] = WMO_CONDITIONS.get(max(codes)) if len(codes) == days else None
             continue
-        if value is None:
+        if any(value is None for value in values):
             raise VerifyError("the archive has no value yet for this day", code="no_archive_value", status=422, retry_after=DAY_SECONDS)
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in values):
             raise VerifyError("the archive returned a non-numeric value", code="upstream_malformed", status=502)
         reported = units.get(archive_field)
         if reported and _normalise_unit(reported) != unit:
             raise VerifyError(f"the archive reported {reported}, expected {unit}", code="upstream_malformed", status=502)
-        out[name] = round(float(value), 2)
+        numbers = [float(v) for v in values]
+        value = max(numbers) if name == "temp_max_c" else min(numbers) if name == "temp_min_c" else sum(numbers)
+        out[name] = round(value, 2)
     return out
 
 
@@ -771,7 +779,8 @@ def render_forecast_day(observation: Observation, fields: dict[str, Any]) -> str
         f"Open-Meteo's weather forecast estimates a high of {_number(fields['temp_max_c'])}°C, "
         f"a low of {_number(fields['temp_min_c'])}°C and {_number(fields['precipitation_mm'])} mm of precipitation "
         f"for {observation.place.label} {_window(observation)}{condition}. "
-        "This is a forecast: the day has not been recorded yet."
+        + ("This is a forecast: the day has not been recorded yet." if observation.start == observation.end
+           else "This is a forecast: these days have not been recorded yet.")
     )
 
 

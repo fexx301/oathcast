@@ -1288,6 +1288,7 @@ class ForecastService:
                 "content": render(result.observation, day),
                 "location": result.observation.place.label,
                 "date": request.start.isoformat(),
+                **({"end_date": request.end.isoformat()} if request.end != request.start else {}),
                 **day,
                 "verdict": "forecast_not_yet_recorded" if upcoming else detail["verdict"],
             }

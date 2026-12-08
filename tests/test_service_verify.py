@@ -360,9 +360,28 @@ class VerifyRouteTests(unittest.TestCase):
             self.assertEqual((status, body["verdict"], body["date"]), (200, "forecast_not_yet_recorded", "2026-09-28"), body)
             self.assertIn("temp_max_c", body)
             status, body, _ = get(address, {"location": "Lisbon", "window_hours": "72"})
-            self.assertEqual((status, body["code"]), (422, "window_too_long"))
+            self.assertEqual((status, body["verdict"], body["date"], body["end_date"]),
+                             (200, "forecast_not_yet_recorded", "2026-09-28", "2026-09-30"), body)
+            self.assertIn("these days have not been recorded yet", body["content"])
+            status, body, _ = get(address, {"location": "Lisbon", "window_hours": "241"})
+            self.assertEqual((status, body["code"]), (400, "invalid_number"))
             status, body, _ = get(address, {"location": "Lisbon", "window_hours": "soon"})
             self.assertEqual((status, body["code"]), (400, "invalid_number"))
+
+    def test_multi_day_fields_aggregate_across_the_window(self):
+        from oathcast.verify import recorded_day_fields
+
+        payload = {
+            "daily_units": {"temperature_2m_max": "°C", "temperature_2m_min": "°C", "precipitation_sum": "mm", "weather_code": "wmo code"},
+            "daily": {"time": ["2026-09-28", "2026-09-29", "2026-09-30"],
+                      "temperature_2m_max": [21.0, 24.5, 19.0], "temperature_2m_min": [12.0, 9.5, 11.0],
+                      "precipitation_sum": [0.0, 3.2, 1.1], "weather_code": [3, 61, 2]},
+        }
+        self.assertEqual(recorded_day_fields(payload),
+                         {"temp_max_c": 24.5, "temp_min_c": 9.5, "precipitation_mm": 4.3, "condition": "slight rain"})
+        payload["daily"]["precipitation_sum"][1] = None
+        with self.assertRaises(Exception):
+            recorded_day_fields(payload)
 
     def test_upstream_failure_is_502(self):
         with RunningForecastServer(make_service(FakeUpstream(fail=True))) as address:
