@@ -4,9 +4,9 @@
 
 ## Telegraph Hackathon Season II (November 2026)
 
-Two apps in this repo run live on Telegraph's testnet escrow (Ethereum Sepolia), each with a beginner tutorial:
+Four OathCast apps run on Telegraph's testnet, each submitted separately with its own repository, guide and demo:
 
-- **Gold Rush** (Apps entry): investigate Queensland's historical gold mines. Pick one of 8,132 sites from the
+- **Gold Rush** (this repository): investigate Queensland's historical gold mines. Pick one of 8,132 sites from the
   Geological Survey's map; one investigation buys answers from six Miners run by five teams on four Intents
   (history, production, closure, gold prices, land and rights, what might remain, and who controls the ground today,
   resolved to its ASIC ABN/ACN and sanctions-screened), adds Takar's Heritage Register events and checks, and gives
@@ -14,9 +14,19 @@ Two apps in this repo run live on Telegraph's testnet escrow (Ethereum Sepolia),
   downloads with every source and receipt. Free to use: the app pays each call. Under evaluation by a mining company
   for licensing (2 Dec 2026).
   Live: <https://oathcastcourt.duckdns.org/gold-rush> · tutorial: [docs/gold-rush.md](docs/gold-rush.md) · code:
-  `payment-canary/src/gold-rush.ts`, `gold-rush-page.ts`.
-- **Field-day review**: did a past day's spray or harvest window hold? Asks Telegraph for the recorded weather and
-  says why. Live: <https://oathcastcourt.duckdns.org/field-day> · tutorial: [docs/field-day.md](docs/field-day.md).
+  `payment-canary/src/gold-rush.ts`, `gold-rush-page.ts` · demo: <https://youtu.be/CUVbt5PIEi4>
+- **Field-day review**: did a past day's spraying, harvest or frost-sensitive window hold? Buys the recorded weather
+  through Telegraph's ranked route and applies a published rule. Live: <https://oathcastcourt.duckdns.org/field-day> ·
+  repository: [fexx301/field-day-review](https://github.com/fexx301/field-day-review)
+- **Field-day Settle**: settles a contractor's fee in a Solana devnet escrow on two paid weather readings (ranked route
+  plus another operator's miner as a cross-check). Live: <https://oathcastcourt.duckdns.org/field-day-solana/> ·
+  repository: [fexx301/field-day-settle](https://github.com/fexx301/field-day-settle)
+- **Field-day Watch** (commercial use case #21, Hermes): a scheduled agent buys a verified forecast before
+  frost-sensitive work and reschedules only when the low crosses the grower's limit. Repository:
+  [fexx301/field-day-watch](https://github.com/fexx301/field-day-watch)
+
+The three Field-day repositories are standalone copies of this one (full history); their code also lives here
+(`payment-canary/src/field-day*.ts`; Field-day Watch on branch `s2-field-day-watch`).
 
 - **Our Miners** (registered on Telegraph's Sepolia Diamond; walkthrough in
   [docs/telegraph-s2-miner-tutorial.md](docs/telegraph-s2-miner-tutorial.md); registration IDs in brackets, which the
@@ -30,6 +40,11 @@ Two apps in this repo run live on Telegraph's testnet escrow (Ethereum Sepolia),
 
 Disclosure: this is a hackathon entry with prizes. Our team also runs Miner 6131 (64176; the survey record), one of the
 specialists Gold Rush asks, so those calls are related-party; the app labels them.
+
+## Project history (August–October 2026)
+
+Everything below describes OathCast's earlier work (August–October 2026): the hourly forecast Miner and the
+engineering around it. It is kept for reference; the Season II entries are listed above.
 
 OathCast is a Telegraph hackathon project for time-locked, exact-hour weather
 forecasts and later calibration evidence. One authenticated Miner is deployed
